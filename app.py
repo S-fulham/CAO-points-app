@@ -108,90 +108,11 @@ class PointsScreen(Screen):
         self.total_label = Label(text="Total CAO Points: 0", font_size=24)
         self.root_layout.add_widget(self.total_label)
 
-        next_btn = Button(text="Next", size_hint=(1, 0.2), font_size=20)
-        next_btn.bind(on_press=self.go_next)
-        self.root_layout.add_widget(next_btn)
-
         self.update_total()
 
     def update_total(self):
         total = sum(s.get_points() for s in self.subjects)
         self.total_label.text = f"Total CAO Points: {total}"
-
-    def go_next(self, instance):
-        app = App.get_running_app()
-        app.total_points = sum(s.get_points() for s in self.subjects)
-        app.root.current = "college"
-
-
-# --- Screen 2: College Selection ---
-class CollegeScreen(Screen):
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        layout = BoxLayout(orientation='vertical', padding=20, spacing=20)
-        layout.add_widget(Label(text="Select your college:", font_size=24))
-        self.spinner = Spinner(
-            text="Select College",
-            values=("UCD", "TCD", "UCC", "UL", "Maynooth", "TUD"),
-            size_hint=(1, None),
-            height=50,
-            font_size=20,
-        )
-        layout.add_widget(self.spinner)
-        next_btn = Button(text="Next", size_hint=(1, 0.3), font_size=20, on_press=self.next_screen)
-        back_btn = Button(text="Back", size_hint=(1, 0.3), font_size=20, on_press=self.go_back)
-        layout.add_widget(next_btn)
-        layout.add_widget(back_btn)
-        self.add_widget(layout)
-
-    def next_screen(self, *args):
-        app = App.get_running_app()
-        app.selected_college = self.spinner.text
-        app.root.current = "courses"
-
-    def go_back(self, *args):
-        App.get_running_app().root.current = "points"
-
-
-# --- Screen 3: Courses Screen ---
-class CoursesScreen(Screen):
-    def on_pre_enter(self):
-        self.show_courses()
-
-    def show_courses(self):
-        self.clear_widgets()
-        app = App.get_running_app()
-        total_points = app.total_points
-        selected_college = app.selected_college
-
-        courses = [
-            {"college": "UCD", "course": "Computer Science", "points": 510},
-            {"college": "UCD", "course": "Commerce", "points": 495},
-            {"college": "TCD", "course": "Law", "points": 555},
-            {"college": "TCD", "course": "Computer Science", "points": 566},
-            {"college": "UCC", "course": "Engineering", "points": 477},
-            {"college": "UL", "course": "Sports Science", "points": 465},
-            {"college": "Maynooth", "course": "Business", "points": 473},
-            {"college": "TUD", "course": "Media Production", "points": 420},
-        ]
-
-        layout = BoxLayout(orientation='vertical', padding=20, spacing=15)
-        layout.add_widget(Label(text=f"Courses in {selected_college} for {total_points} points:", font_size=22))
-
-        available = False
-        for c in courses:
-            if c["college"] == selected_college and total_points >= c["points"]:
-                layout.add_widget(Label(text=f"{c['course']} — {c['points']} points", font_size=20))
-                available = True
-
-        if not available:
-            layout.add_widget(Label(text="No courses available at your points level.", font_size=20))
-
-        back_btn = Button(
-            text="Back", size_hint=(1, 0.3), font_size=20, on_press=lambda x: setattr(app.root, 'current', 'college')
-        )
-        layout.add_widget(back_btn)
-        self.add_widget(layout)
 
 
 # --- Main App ---
@@ -199,8 +120,6 @@ class CAOApp(App):
     def build(self):
         sm = ScreenManager()
         sm.add_widget(PointsScreen(name="points"))
-        sm.add_widget(CollegeScreen(name="college"))
-        sm.add_widget(CoursesScreen(name="courses"))
         return sm
 
 
